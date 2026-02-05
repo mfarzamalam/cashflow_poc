@@ -1,0 +1,157 @@
+{% extends 'calculator/base.html' %}
+
+{% block title %}Execution #{{ execution.id }} - Cashflow Calculator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-text"></i> Execution Summary
+                    <span class="float-end text-muted">#{{ execution.id }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Status -->
+                <div class="text-center mb-4">
+                    {% if execution.status == 'completed' %}
+                        <div class="display-1 text-success">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <h4 class="text-success">Completed Successfully</h4>
+                    {% elif execution.status == 'failed' %}
+                        <div class="display-1 text-danger">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </div>
+                        <h4 class="text-danger">Processing Failed</h4>
+                        {% if execution.error_message %}
+                            <div class="alert alert-danger mt-3">
+                                <strong>Error:</strong> {{ execution.error_message }}
+                            </div>
+                        {% endif %}
+                    {% elif execution.status == 'processing' %}
+                        <div class="display-1 text-warning">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <h4 class="text-warning">Processing...</h4>
+                    {% else %}
+                        <div class="display-1 text-secondary">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <h4 class="text-secondary">{{ execution.status|title }}</h4>
+                    {% endif %}
+                </div>
+
+                <!-- Statistics -->
+                <div class="row text-center mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-3">
+                                <h3 class="mb-0">{{ execution.input_rows|default:"-" }}</h3>
+                                <small class="text-muted">Input Rows</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-3">
+                                <h3 class="mb-0">{{ execution.output_rows|default:"-" }}</h3>
+                                <small class="text-muted">Output Rows</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-3">
+                                <h3 class="mb-0">
+                                    {% if execution.execution_time %}
+                                        {{ execution.execution_time|floatformat:2 }}s
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </h3>
+                                <small class="text-muted">Execution Time</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assumptions Used -->
+                <h6 class="text-muted mb-3">Assumptions Used</h6>
+                <table class="table table-sm table-bordered mb-4">
+                    <tbody>
+                        <tr>
+                            <th class="bg-light" style="width: 40%;">Valuation Date</th>
+                            <td>{{ execution.valuation_date|date:"Y-m-d" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Discount Rate</th>
+                            <td>{{ execution.discount_rate|floatformat:2 }}%</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Salary Increase Rate</th>
+                            <td>{{ execution.salary_increase_rate|floatformat:2 }}%</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Retirement Age</th>
+                            <td>{{ execution.retirement_age }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Download Links -->
+                {% if execution.status == 'completed' %}
+                    <h6 class="text-muted mb-3">Files</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-file-earmark-arrow-up text-primary" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Input File</h6>
+                                    {% if execution.input_file %}
+                                        <p class="text-muted small mb-2">{{ execution.input_file.original_filename }}</p>
+                                        <a href="{% url 'download_input' execution.id %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-download"></i> Download
+                                        </a>
+                                    {% else %}
+                                        <p class="text-muted small mb-0">Not available</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-file-earmark-arrow-down text-success" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Output File</h6>
+                                    {% if execution.output_file %}
+                                        <p class="text-muted small mb-2">CSV with {{ execution.output_rows }} rows</p>
+                                        <a href="{% url 'download_output' execution.id %}" class="btn btn-success btn-sm">
+                                            <i class="bi bi-download"></i> Download
+                                        </a>
+                                    {% else %}
+                                        <p class="text-muted small mb-0">Not available</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Timestamp -->
+                <div class="text-muted small text-center mt-4">
+                    Executed on {{ execution.created_at|date:"F d, Y at H:i:s" }}
+                </div>
+
+                <!-- Back Button -->
+                <div class="text-center mt-4">
+                    <a href="{% url 'upload' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Upload
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

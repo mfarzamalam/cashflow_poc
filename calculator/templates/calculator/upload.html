@@ -1,0 +1,149 @@
+{% extends 'calculator/base.html' %}
+
+{% block title %}Upload - Cashflow Calculator{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Upload Form -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-upload"></i> Process Employee Data</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Assumptions Section -->
+                    <h6 class="text-muted mb-3">Input Assumptions</h6>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_valuation_date" class="form-label">Valuation Date</label>
+                            {{ form.valuation_date }}
+                            {% if form.valuation_date.help_text %}
+                                <small class="text-muted">{{ form.valuation_date.help_text }}</small>
+                            {% endif %}
+                            {% if form.valuation_date.errors %}
+                                <div class="text-danger">{{ form.valuation_date.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_retirement_age" class="form-label">Retirement Age</label>
+                            {{ form.retirement_age }}
+                            {% if form.retirement_age.help_text %}
+                                <small class="text-muted">{{ form.retirement_age.help_text }}</small>
+                            {% endif %}
+                            {% if form.retirement_age.errors %}
+                                <div class="text-danger">{{ form.retirement_age.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_discount_rate" class="form-label">Discount Rate (%)</label>
+                            {{ form.discount_rate }}
+                            {% if form.discount_rate.help_text %}
+                                <small class="text-muted">{{ form.discount_rate.help_text }}</small>
+                            {% endif %}
+                            {% if form.discount_rate.errors %}
+                                <div class="text-danger">{{ form.discount_rate.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_salary_increase_rate" class="form-label">Salary Increase Rate (%)</label>
+                            {{ form.salary_increase_rate }}
+                            {% if form.salary_increase_rate.help_text %}
+                                <small class="text-muted">{{ form.salary_increase_rate.help_text }}</small>
+                            {% endif %}
+                            {% if form.salary_increase_rate.errors %}
+                                <div class="text-danger">{{ form.salary_increase_rate.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- File Upload Section -->
+                    <h6 class="text-muted mb-3">Upload CSV File</h6>
+                    <div class="mb-4">
+                        <label for="id_csv_file" class="form-label">Employee Data (CSV)</label>
+                        {{ form.csv_file }}
+                        {% if form.csv_file.help_text %}
+                            <small class="text-muted d-block mt-1">{{ form.csv_file.help_text }}</small>
+                        {% endif %}
+                        {% if form.csv_file.errors %}
+                            <div class="text-danger">{{ form.csv_file.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Expected Format Info -->
+                    <div class="alert alert-info mb-4">
+                        <strong><i class="bi bi-info-circle"></i> Expected CSV Format:</strong>
+                        <code class="d-block mt-2">emp_id,emp_name,date_birth,date_joining,salary</code>
+                        <small class="text-muted">Dates can be in YYYY-MM-DD format or Excel serial numbers</small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-play-fill"></i> Process
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Executions Sidebar -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-clock-history"></i> Recent Executions
+                    <a href="{% url 'history' %}" class="float-end small">View All</a>
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_executions %}
+                    <ul class="list-group list-group-flush">
+                        {% for exec in recent_executions %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{% url 'result' exec.id %}" class="text-decoration-none">
+                                        #{{ exec.id }}
+                                    </a>
+                                    <small class="text-muted d-block">
+                                        {{ exec.created_at|date:"M d, H:i" }}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    {% if exec.status == 'completed' %}
+                                        <span class="badge bg-success status-badge">
+                                            <i class="bi bi-check-circle"></i> {{ exec.input_rows }} rows
+                                        </span>
+                                    {% elif exec.status == 'failed' %}
+                                        <span class="badge bg-danger status-badge">
+                                            <i class="bi bi-x-circle"></i> Failed
+                                        </span>
+                                    {% elif exec.status == 'processing' %}
+                                        <span class="badge bg-warning status-badge">
+                                            <i class="bi bi-hourglass-split"></i> Processing
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary status-badge">
+                                            {{ exec.status }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center text-muted p-4">
+                        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                        <p class="mb-0 mt-2">No executions yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

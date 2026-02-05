@@ -1,0 +1,83 @@
+{% extends 'calculator/base.html' %}
+
+{% block title %}Execution History - Cashflow Calculator{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Execution History</h5>
+    </div>
+    <div class="card-body">
+        {% if executions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Valuation Date</th>
+                            <th>Input Rows</th>
+                            <th>Output Rows</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exec in executions %}
+                            <tr>
+                                <td><strong>#{{ exec.id }}</strong></td>
+                                <td>{{ exec.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ exec.valuation_date|date:"Y-m-d" }}</td>
+                                <td>{{ exec.input_rows|default:"-" }}</td>
+                                <td>{{ exec.output_rows|default:"-" }}</td>
+                                <td>
+                                    {% if exec.status == 'completed' %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Completed
+                                        </span>
+                                    {% elif exec.status == 'failed' %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle"></i> Failed
+                                        </span>
+                                    {% elif exec.status == 'processing' %}
+                                        <span class="badge bg-warning">
+                                            <i class="bi bi-hourglass-split"></i> Processing
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ exec.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'result' exec.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    {% if exec.status == 'completed' %}
+                                        <a href="{% url 'download_output' exec.id %}" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-download"></i> Output
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem;"></i>
+                <h5 class="mt-3">No Executions Yet</h5>
+                <p>Upload a CSV file to run your first calculation.</p>
+                <a href="{% url 'upload' %}" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Upload File
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'upload' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Upload
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+[
+  {
+    "model": "calculator.formula",
+    "pk": 1,
+    "fields": {
+      "name": "current_age",
+      "display_name": "Current Age",
+      "excel_formula": "=INT((valuation_date - date_birth + 1) / 365.25)",
+      "description": "Calculate employee age at valuation date. Takes the difference between valuation date and birth date, adds 1, divides by 365.25 (accounting for leap years), and truncates to integer.",
+      "python_equivalent": "int((valuation_date - date_birth).days + 1) / 365.25)",
+      "column_reference": null,
+      "order": 1,
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "calculator.formula",
+    "pk": 2,
+    "fields": {
+      "name": "age_sequence",
+      "display_name": "Age Sequence",
+      "excel_formula": "=ARRAY_CONSTRAIN(ARRAYFORMULA(SEQUENCE(B14-B19,,B19,1)), 25, 1)",
+      "description": "Generate a sequence of ages from current age to retirement age - 1. Creates an array of ages for projection years. B14 = retirement_age, B19 = current_age.",
+      "python_equivalent": "range(current_age, retirement_age)",
+      "column_reference": "E",
+      "order": 2,
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "calculator.formula",
+    "pk": 3,
+    "fields": {
+      "name": "future_salary",
+      "display_name": "Future Salary",
+      "excel_formula": "=salary * (1 + salary_increase_rate) ^ year",
+      "description": "Project future salary using compound growth. Each year's salary is the base salary multiplied by (1 + rate) raised to the power of the projection year number.",
+      "python_equivalent": "salary * ((1 + salary_increase_rate) ** year)",
+      "column_reference": "F",
+      "order": 3,
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "calculator.formula",
+    "pk": 4,
+    "fields": {
+      "name": "survival_probability",
+      "display_name": "Survival Probability (px)",
+      "excel_formula": "=ARRAY_CONSTRAIN(ARRAYFORMULA(XLOOKUP(ANCHORARRAY(E4),lookup_probability!A2:A55,lookup_probability!C2:C55,0,0)), 25, 1)",
+      "description": "Lookup survival probability (px) from mortality table based on age. For each age in the sequence, find the corresponding px value. Returns 0 if age not found.",
+      "python_equivalent": "probability_table.loc[probability_table['age'] == age, 'px'].values[0]",
+      "column_reference": "G",
+      "order": 4,
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "calculator.formula",
+    "pk": 5,
+    "fields": {
+      "name": "death_probability",
+      "display_name": "Death Probability (qx)",
+      "excel_formula": "=ARRAY_CONSTRAIN(ARRAYFORMULA(XLOOKUP(ANCHORARRAY(E4),lookup_probability!A2:A55,lookup_probability!B2:B55,0,0)), 25, 1)",
+      "description": "Lookup death probability (qx) from mortality table based on age. For each age in the sequence, find the corresponding qx value. Returns 0 if age not found.",
+      "python_equivalent": "probability_table.loc[probability_table['age'] == age, 'qx'].values[0]",
+      "column_reference": "H",
+      "order": 5,
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "calculator.formula",
+    "pk": 6,
+    "fields": {
+      "name": "expected_death_outflow",
+      "display_name": "Expected Death Outflow",
+      "excel_formula": "=F4*G4*H4",
+      "description": "Calculate expected death benefit outflow. Multiply Future Salary (F) by Survival Probability (G) by Death Probability (H). This represents the actuarial expected value of the death benefit payment.",
+      "python_equivalent": "future_salary * px * qx",
+      "column_reference": "I",
+      "order": 6,
+      "is_active": true,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]
